@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ReaPack index for Filter Drawer.
+
+  Add this repository in REAPER with Extensions > ReaPack > Import repositories,
+  pasting the raw URL of this file on the default branch:
+
+    https://raw.githubusercontent.com/KallumS/Filter-Drawer/main/index.xml
+
+  That URL only resolves once this file is on the default branch.
+
+  Each <source> is pinned to a commit rather than a branch, so an installed
+  version is the exact set of files that was tested and cannot change
+  underneath anyone. Publishing a new version means adding a <version> block
+  with a fresh commit hash - never editing an existing one.
+
+  The four files are one package and install into one folder, because the
+  effect imports the other three from beside itself.
+
+  ReaPack keys an installed package by its NAME, so renaming the effect is
+  not an upgrade. Rename sparingly.
+-->
+<index version="1" name="Filter Drawer">
+  <category name="Filter">
+
+    <reapack name="Filter Drawer.jsfx" type="effect" desc="Filter Drawer">
+      <version name="1.0" author="kallums" time="2026-12-02T20:00:00Z">
+        <changelog><![CDATA[First release. Draw a filter: the curve of how loud each frequency comes through, from 20 Hz to 20 kHz, drawn with a pencil and tools like Photoshop's (Move, Select with handles to spread it across octaves or make it deeper, Pencil, Brush, Line, Eraser, Smooth, Smudge, Boost and Cut - with Photoshop's keys), and Edit, Transform and Shape menus (upside down, lows to highs, up or down an octave, steps like a graphic EQ, ripple and more). Start from 16 curves in the library - cuts, shelves, a notch, a telephone, through a wall, three vowels, a curve that rings on the note A, stairs - or keep eight of your own. Every stroke is heard as you draw it, without clicks, over a live spectrum of what comes in and what goes out. Amount, Shift (move the whole curve in pitch - automate it to sweep any drawing), Mix, Output, Natural or Linear phase and Bypass are REAPER sliders, so they can be automated. 11 ms of delay in Natural, which REAPER makes up for. Needs REAPER 7.]]></changelog>
+        <source main="main" file="Filter Drawer.jsfx">https://raw.githubusercontent.com/KallumS/Filter-Drawer/COMMIT/effects/Filter%20Drawer.jsfx</source>
+        <source file="fd_curve.jsfx-inc">https://raw.githubusercontent.com/KallumS/Filter-Drawer/COMMIT/effects/fd_curve.jsfx-inc</source>
+        <source file="fd_dsp.jsfx-inc">https://raw.githubusercontent.com/KallumS/Filter-Drawer/COMMIT/effects/fd_dsp.jsfx-inc</source>
+        <source file="fd_ui.jsfx-inc">https://raw.githubusercontent.com/KallumS/Filter-Drawer/COMMIT/effects/fd_ui.jsfx-inc</source>
+      </version>
+    </reapack>
+
+  </category>
+</index>
