@@ -158,6 +158,8 @@ for f in (200, 500, 800, 1150, 2000, 2900, 6000):
 lib(fx, "Rings on A")
 L, _ = impulse(fx)
 C.ok(all(db_at(L, 110 * n) > 8 for n in range(1, 20)), "Rings on A: a peak heard on every A harmonic")
+end = 256 + int(vm["FIRLEN"])
+C.ok(abs(L[end - 1]) < 1e-5 * max(abs(L[end - 1200:end - 1000])), "a filter that rings long is faded to nothing at its end, so it never stops with a click")
 C.ok(all(db_at(L, 110 * n + 55) < -14 for n in range(1, 20)), "and the notes between turned down")
 
 fx, vm = fresh(48000.0)
