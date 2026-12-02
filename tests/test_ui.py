@@ -257,6 +257,10 @@ st = [t["text"] for t in g.texts if t["y"] > vm["cvy"] + vm["cvh"]]
 C.ok(any(s.startswith("Natural phase: 11 ms of delay") for s in st), f"Elsewhere, it says the delay {st[:1]}")
 for lab in ("20 Hz", "100", "1k", "10k", "+24", "0", "−60"):
     C.ok(g.has(lab), f"The scales show {lab}")
+yellow = [op for op in g.ops if op[0] == "line" and op[-1][:3] == (0xFF, 0xF2, 0x00) and vm["cvx"] <= op[1] < vm["cvx"] + vm["cvw"]]
+C.ok(len(yellow) >= vm["cvw"], f"The curve is drawn in the accent, two pixels thick, right across ({len(yellow)} lines)")
+y0 = at(vm, 1000, 0)[1]
+C.ok(all(abs(op[2] - y0) <= 1.5 for op in yellow), "on the 0 dB line while it is flat")
 C.ok(g.find("1k")[0]["y"] < vm["cvy"] and g.find("−60")[0]["x"] < vm["cvx"], "frequencies over the canvas, dB beside it")
 
 # --------------------------------------------------------------------------
@@ -266,9 +270,10 @@ fx, vm, g = fresh()
 g.click("Dismiss")
 g.frame()
 g.click("Pencil")
+vm["design_req"] = 0
 g.drag(at(vm, 100, -12), at(vm, 1000, 12), steps=12)
 C.near(cat(fx, 316), 0, 1.0, "Pencil drawn across: the middle of the stroke")
-C.near(cat(fx, 150), -12 + 24 * pt(150) / pt(1000) * 0 + -12 + 24 * (pt(150) - pt(100)) / (pt(1000) - pt(100)) + 12, 1.0, "Pencil: under the pointer's path")
+C.near(cat(fx, 150), -12 + 24 * (pt(150) - pt(100)) / (pt(1000) - pt(100)), 1.0, "Pencil: under the pointer's path")
 C.eq(cat(fx, 50), 0.0, "Pencil: nothing before the stroke")
 C.eq(vm.getstr(call(fx, "undo_name")), "Pencil", "A stroke is one step: Pencil")
 C.eq(int(vm["hist_n"]), 2, "one step for the whole stroke")
@@ -424,6 +429,7 @@ g.frame(keys=[ord("del")], cap=0)
 C.ok(curve(fx) == b4, "With nothing selected, Delete does nothing")
 g.frame(keys=[14], cap=CMD)
 C.ok(all(v == 0 for v in curve(fx)), "Ctrl+N resets to flat")
+vm["design_req"] = 0
 g.frame(keys=[ord(" ")], cap=0)
 C.eq(vm["slider6"], 1.0, "Space: Bypass")
 C.eq(vm["design_req"], 1.0, "which REAPER hears through the filter, without a jump")
@@ -467,6 +473,7 @@ for _ in range(300):
         break
     g.frame(keys=[9])
 a = vm["slider1"]
+vm["design_req"] = 0
 g.frame(keys=[ord("left")])
 C.ok(vm["slider1"] < a and vm["design_req"] == 1, "Left moves the focused slider down, and the filter follows")
 
@@ -490,6 +497,7 @@ fx, vm, g = fresh()
 g.click("Dismiss")
 g.frame()
 c = ctl(vm, 210)
+vm["design_req"] = 0
 g.drag((c["x"] + c["w"] / 2, c["y"] + 10), (c["x"] + c["w"] * 0.25, c["y"] + 10), steps=3)
 C.near(vm["slider1"], 50, 1, "Dragging Amount sets REAPER's slider")
 C.eq(vm["design_req"], 1.0, "and the filter follows")

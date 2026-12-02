@@ -26,7 +26,7 @@ Drawer does; for the house style, what Good Idea does.
 | `tests/eel.py` | Audio Drawer's EEL2 interpreter and JSFX loader, unchanged (0002). |
 | `tests/gfx_mock.py` | `@gfx` drawn into a Pillow image; mouse, keys and menus driven by the tests. Audio Drawer's, unchanged. |
 | `tests/check.py` | `ok`, `eq`, `near`, `done`; `load`, `curve`, `set_curve`, `call` (any script function by name). |
-| `tools/test.sh` | Every suite (about two and a half minutes). |
+| `tools/test.sh` | Every suite (about a minute and a half). |
 | `tools/bite.sh` | Breaks the code on purpose in a copy and runs a suite: proves a test bites. |
 | `tools/shot.py` | Screenshots (the README's, at 200%). |
 | `tools/backup.py` | The chat, from the session's transcript, as an `.odt` in `docs/`. |
@@ -190,8 +190,10 @@ FILTER_DRAWER_SAY=1 python3 tests/test_dsp.py    # passing checks too
 
 **Prove a test bites** (`tools/bite.sh "what" test_x.py "r(path, old,
 new)"`): a sabotage must change behaviour; a MISSED is a gap or a dead
-sabotage - find which. 55 sabotages were run on 1.0; four were missed at
-first and the tests strengthened (see the session log).
+sabotage - find which. 55 sabotages were run on 1.0; seven were missed at
+first and the tests strengthened (see the session log). `bite.sh` gives a
+suite 15 minutes: a sabotage that makes a test run forever reports
+"BIT (timed out)", so keep the tests' loops bounded.
 
 ## Releasing
 
@@ -213,6 +215,10 @@ lives; the interpreter must be as strict as REAPER). New here:
   that clicks Dismiss draws a frame before reading positions.
 - **The curve's ceiling is a ceiling.** Turning a −32 dB cut upside down
   gives +24, not +32; tests of Upside Down use points inside the range.
+- **A flag set at load hides a missing one.** REAPER runs `@slider` once
+  at load, which asks for the filter; a window test of "the slider asks
+  for the filter" passed with the asking removed until the test cleared
+  the flag first.
 - **A peak must be wider than the grid.** "Rings on A" first made 12 Hz
   peaks, which the curve's points (15 Hz apart at 2 kHz) half missed; the
   peaks now widen with frequency.
