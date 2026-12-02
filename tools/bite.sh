@@ -27,8 +27,12 @@ def r(p, a, b):
     open(p, "w").write(s.replace(a, b, 1))
 $3
 PY
-out=$(python3 "tests/$2" 2>&1)
-if echo "$out" | grep -q "^FAIL"; then
+out=$(timeout 900 python3 "tests/$2" 2>&1)
+code=$?
+if [ $code -eq 124 ]; then
+  # a sabotage that makes a test run forever is caught too - but say so
+  echo "BIT (timed out): $1"
+elif echo "$out" | grep -q "^FAIL"; then
   echo "BIT: $1 -> $(echo "$out" | grep "^FAIL" | head -2 | cut -c1-150 | tr '\n' ' ')"
 elif echo "$out" | grep -q "Traceback"; then
   # a sabotage that crashes the suite is caught too - but say so: a crash

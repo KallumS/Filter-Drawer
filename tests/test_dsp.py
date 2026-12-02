@@ -137,7 +137,8 @@ fx.set_slider(5, 1)
 set_curve(fx, lambda f: -60 if f < 500 else 0)
 settle(fx)
 L, _ = impulse(fx)
-C.ok(db_at(L, 100) < -50 and db_at(L, 200) < -50, f"Linear, a brick wall at 500 Hz: more than 50 dB down an octave below ({db_at(L, 200):.1f})")
+C.ok(all(db_at(L, f) < -55 for f in (100, 200, 300, 400)),
+     f"Linear, a brick wall at 500 Hz: more than 55 dB down below it, the window keeping the far side deep ({max(db_at(L, f) for f in (100, 200, 300, 400)):.1f})")
 C.near(db_at(L, 2000), 0, 0.1, "and flat two octaves above")
 
 for phase, tol in ((0, 0.3), (1, 1.0)):

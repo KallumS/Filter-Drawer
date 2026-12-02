@@ -452,7 +452,9 @@ for _ in range(len(ids)):
 C.eq(sorted(set(seen)), sorted(set(ids)), "Tab reaches every control")
 g.frame(keys=[9], cap=SHIFT)
 C.eq(int(vm["ui_focus"]), seen[-2], "Shift+Tab goes back")
-while int(vm["ui_focus"]) != 100 + 9:
+for _ in range(300):
+    if int(vm["ui_focus"]) == 100 + 9:
+        break
     g.frame(keys=[9])
 g.frame()
 c = ctl(vm, 109)
@@ -460,7 +462,9 @@ ring = [op for op in g.ops if op[0] == "rect" and not op[5] and op[-1][:3] == (0
 C.ok(ring, "The focus ring is the near-white, not the accent")
 g.frame(keys=[13])
 C.eq(int(vm["tool"]), 9, "Return presses the focused button: Cut")
-while int(vm["ui_focus"]) != 210:
+for _ in range(300):
+    if int(vm["ui_focus"]) == 210:
+        break
     g.frame(keys=[9])
 a = vm["slider1"]
 g.frame(keys=[ord("left")])
