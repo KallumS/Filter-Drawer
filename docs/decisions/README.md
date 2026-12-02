@@ -20,3 +20,4 @@ the standing rules; this holds the decisions behind them.
 | [0007](0007-the-curve-in-the-accent.md) | The curve takes the accent; the spectrum takes the ramp's greys |
 | [0008](0008-apples-hig-in-a-jsfx-window.md) | Apple's HIG and writing guidelines, as Good Idea and Audio Drawer keep them |
 | [0009](0009-shift-amount-and-the-sliders.md) | Amount, Shift, Mix, Output, Phase and Bypass are REAPER's sliders |
+| [0010](0010-quality-not-oversampling.md) | A Quality choice for finer bass, not oversampling, which a filter doesn't need |

@@ -12,6 +12,13 @@
 // crossfades from the old filter to the new, so drawing is heard at once
 // and never clicks.
 //
+// Quality (slider7) makes the filter longer - twice (High) or four times
+// (Highest), at most 32768 samples - for finer detail in the bass. The
+// pieces stay the same size and there are more of them, so Natural's
+// delay does not change; the blocks' spectra are kept in a ring long
+// enough for the longest filter, so a change of quality crossfades as any
+// other change does.
+//
 // The latency is PART samples (Natural), or PART + FIRLEN/2 (Linear);
 // REAPER is told with pdc_delay and makes up for it. No gfx_.
 
@@ -27,21 +34,34 @@ function dsp_mem()
   ACC = 200704;         // the filtered block, old filter
   ACC2 = 204800;        // and new (while they crossfade)
   ANA = 262144;         // the spectrum's fft (2 * ANAN)
-  FDL = 327680;         // the last KPART blocks' spectra
-  HSET = 393216;        // two sets of the pieces' spectra, 65536 apart
-  DES = 524288;         // designing (2 * ND)
+  FDL = 327680;         // the last FDLN blocks' spectra (131072)
+  HSET = 458752;        // two sets of the pieces' spectra, 131072 apart
+  DES = 720896;         // designing (2 * ND, at most 65536)
+);
+
+// The filter's length for this Quality, and the pieces it takes. Natural
+// is made through an fft twice the filter's length, and REAPER's largest
+// is 32768, so Natural stops at 16384 (at 44.1 kHz and above, its Highest
+// is High); Linear goes to 32768.
+function fir_len() ( min(slider5 >= 0.5 ? 32768 : 16384, FIRBASE * 2 ^ clamp(floor(slider7 + 0.5), 0, 2)); );
+
+function dsp_sizes()
+(
+  FIRLEN = fir_len();
+  KPART = FIRLEN / PART;
+  ND = min(32768, 2 * FIRLEN);
 );
 
 // The sizes for this sample rate, and silence in every buffer.
 function dsp_setup()
 (
   dsp_mem();
-  FIRLEN = srate > 50000 ? 16384 : srate > 25000 ? 8192 : 4096;
-  KPART = 16;
-  PART = FIRLEN / KPART;
-  ND = 2 * FIRLEN;
+  FIRBASE = srate > 50000 ? 16384 : srate > 25000 ? 8192 : 4096;
+  PART = FIRBASE / 16;
+  FDLN = 32768 / PART;
+  dsp_sizes();
   memset(INL, 0, 6144);
-  memset(FDL, 0, 65536);
+  memset(FDL, 0, 131072);
   memset(RING, 0, ANAN);
   ipos = 0; fslot = 0; ring_pos = 0; ana_new = 0;
   hset_on = 0; xf_on = 0;
@@ -49,7 +69,7 @@ function dsp_setup()
 );
 
 // The latency REAPER is told about.
-function dsp_latency() ( PART + (slider5 >= 0.5 ? FIRLEN / 2 : 0); );
+function dsp_latency() ( PART + (slider5 >= 0.5 ? fir_len() / 2 : 0); );
 
 // The gain in dB the filter is asked for at f Hz: the curve, moved by
 // Shift and scaled by Amount.
@@ -64,6 +84,8 @@ function want_db(f) local(fs)
 // delayed more than it must be; Linear keeps every frequency's timing.
 function design_run(hs) local(k, f, m, n, d, mix, g, base, x, y, e, w, lin, half, p)
 (
+  dsp_sizes();
+  hs ? ( hk1 = KPART; ) : ( hk0 = KPART; );
   lin = slider5 >= 0.5;
   half = ND / 2;
   // the gain asked for at every frequency, as a magnitude (Linear) or its
@@ -120,7 +142,7 @@ function design_run(hs) local(k, f, m, n, d, mix, g, base, x, y, e, w, lin, half
   n = 0; while (n < FIRLEN) ( FIR[n] *= mix * g; n += 1; );
   FIR[lin ? FIRLEN / 2 : 0] += (1 - mix) * g;
   // the pieces, each as its spectrum
-  base = HSET + hs * 65536;
+  base = HSET + hs * 131072;
   p = 0;
   while (p < KPART) (
     memset(WORK, 0, 4 * PART);
@@ -157,14 +179,16 @@ function design_now()
   since_design = 0;
 );
 
-// In @block: a new filter when one is wanted, at most every other block
-// and never while a crossfade is still to happen.
+// In @block: a new filter when one is wanted - at most every other piece
+// at Normal, every fourth at High, every eighth at Highest (a longer
+// filter takes longer to make) - and never while a crossfade is still to
+// happen.
 function dsp_block()
 (
   pdc_delay = dsp_latency();
   pdc_bot_ch = 0; pdc_top_ch = 2;
   since_design += samplesblock;
-  design_req && !xf_on && since_design >= 2 * PART ? (
+  design_req && !xf_on && since_design >= 2 * PART * FIRLEN / FIRBASE ? (
     design_req = 0;
     design_run(1 - hset_on);
     xf_on = 1;
@@ -174,14 +198,15 @@ function dsp_block()
 
 // The filtered block, into dst: every piece times the spectrum of the
 // block it belongs to, added up, back to sound.
-function dsp_sum(dst, hs) local(p, x, h, i, n, xr, xi, hr, hi)
+function dsp_sum(dst, hs) local(p, x, h, i, n, xr, xi, hr, hi, k)
 (
   n = 4 * PART;
+  k = hs ? hk1 : hk0;
   memset(dst, 0, n);
   p = 0;
-  while (p < KPART) (
-    x = FDL + ((fslot - p + KPART) % KPART) * n;
-    h = HSET + hs * 65536 + p * n;
+  while (p < k) (
+    x = FDL + ((fslot - p + FDLN) % FDLN) * n;
+    h = HSET + hs * 131072 + p * n;
     i = 0;
     while (i < n) (
       xr = x[i]; xi = x[i + 1]; hr = h[i]; hi = h[i + 1];
@@ -227,7 +252,7 @@ function dsp_frame() local(i, t, s)
       i += 1;
     );
   );
-  fslot = (fslot + 1) % KPART;
+  fslot = (fslot + 1) % FDLN;
 );
 
 // In @sample.

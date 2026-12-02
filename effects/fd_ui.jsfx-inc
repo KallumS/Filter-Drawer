@@ -25,7 +25,7 @@ C_DISABLED = $x8A919C; C_ROLL = $x111419;         C_BEAT = $x1E2228;
 C_MENU = $x2A2F37;    C_BAR = $x1B1F25;           C_RING = $xF2F4F7;
 C_WARN_TEXT = $xFF9E96; C_THUMB = $x6D7581;
 
-UIMEM = 589824;
+UIMEM = 786432;
 CTL = UIMEM;          // this frame's controls, 6 each, up to 256
 CTLP = CTL + 1536;    // last frame's
 MENUACT = CTLP + 1536; // action code per menu item, 1-based
@@ -373,7 +373,7 @@ function done(name)
 function set_slider(n, v)
 (
   n == 1 ? slider1 = v : n == 2 ? slider2 = v : n == 3 ? slider3 = v :
-  n == 4 ? slider4 = v : n == 5 ? slider5 = v : slider6 = v;
+  n == 4 ? slider4 = v : n == 5 ? slider5 = v : n == 6 ? slider6 = v : slider7 = v;
   slider_automate(2 ^ (n - 1));
   design_req = 1;
 );
@@ -389,6 +389,7 @@ A_UP3 = 36; A_DOWN3 = 37; A_CENTER = 38;
 A_SMOOTH = 50; A_ROUGHEN = 51; A_STEPS = 52; A_RIPPLE = 53; A_ONLY_CUTS = 54; A_ONLY_BOOSTS = 55;
 A_SPECTRUM = 70; A_TEXT100 = 73; A_TEXT125 = 74; A_TEXT150 = 75; A_TEXT200 = 76;
 A_BYPASS = 77; A_NATURAL = 78; A_LINEAR = 79; A_TEXT_BIGGER = 82; A_TEXT_SMALLER = 83;
+A_NORMAL = 84; A_HIGH = 85; A_HIGHEST = 86;
 
 function text_size(t) ( ui_text = t; );
 
@@ -467,7 +468,10 @@ function do_action(a)
   a == A_TEXT_SMALLER ? text_size(ui_text > 1.5 ? 1.5 : ui_text > 1.25 ? 1.25 : 1) :
   a == A_BYPASS ? set_slider(6, slider6 >= 0.5 ? 0 : 1) :
   a == A_NATURAL ? set_slider(5, 0) :
-  a == A_LINEAR ? set_slider(5, 1);
+  a == A_LINEAR ? set_slider(5, 1) :
+  a == A_NORMAL ? set_slider(7, 0) :
+  a == A_HIGH ? set_slider(7, 1) :
+  a == A_HIGHEST ? set_slider(7, 2);
 );
 
 // --------------------------------------------------------------------------
@@ -1054,7 +1058,7 @@ function tools_panel(x, y, w, bottom) local(k, col, row, bx, by, tw2, yy, nv, hi
 // --------------------------------------------------------------------------
 // The bar over the canvas
 
-function top_bar(x, y, r) local(b)
+function top_bar(x, y, r) local(b, q)
 (
   flow_start(x, y, r);
   b = bw("Natural") + px(2) + bw("Linear");
@@ -1064,6 +1068,21 @@ function top_bar(x, y, r) local(b)
   flow_x += last_w + px(2);
   b = bw("Linear");
   button(602, "Linear", flow_x, flow_y, b, slider5 >= 0.5, 1, "Linear phase: every frequency keeps its timing, at the cost of more delay and a little pre-echo before sharp sounds.") ? do_action(A_LINEAR);
+  flow_done(last_w);
+  // Quality: a label and three buttons that stay together
+  q = floor(slider7 + 0.5);
+  b = tw("Quality") + px(8) + bw("Normal") + bw("High") + bw("Highest") + 2 * px(2);
+  flow_next(b);
+  fits(flow_y, px(28)) ? (
+    gfx_x = flow_x; gfx_y = flow_y; hexset(C_DIM);
+    gfx_drawstr("Quality", 4, flow_x + tw("Quality"), flow_y + px(28));
+  );
+  flow_x += tw("Quality") + px(8);
+  button(605, "Normal", flow_x, flow_y, bw("Normal"), q == 0, 1, "Normal quality: fine enough for most curves, and the least work for your computer.") ? do_action(A_NORMAL);
+  flow_x += last_w + px(2);
+  button(606, "High", flow_x, flow_y, bw("High"), q == 1, 1, "High quality: a filter twice as long, for finer detail in the bass. More delay in Linear.") ? do_action(A_HIGH);
+  flow_x += last_w + px(2);
+  button(607, "Highest", flow_x, flow_y, bw("Highest"), q == 2, 1, "Highest quality: four times as long, the finest bass detail, the most work for your computer, and the most delay in Linear.") ? do_action(A_HIGHEST);
   flow_done(last_w);
   b = bw("Bypass");
   button(603, "Bypass", flow_next(b), flow_y, b, slider6 >= 0.5, 1, "The plain sound, to compare. Space does the same.") ? do_action(A_BYPASS);
@@ -1213,7 +1232,7 @@ function ui_frame() local(m, y, lw, rw, k, i, show_lib, c, top, gw, low, half)
   status_line(0, 0, cvw, 0);
   status_h = max(gfx_texth, wrap_text(#st, 0, 0, cvw, 0, 0));
   cvh = gfx_h - m - status_h - m - cvy;
-  stacked ? cvh = min(cvh, max(px(140), (gfx_h - cvy) * 0.45));
+  stacked ? cvh = min(cvh, max(px(110), (gfx_h - cvy) * 0.45));
   cv_ok = cvh >= px(60) && cvw >= px(60);
   cv_ok ? (
     canvas_input();

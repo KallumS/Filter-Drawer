@@ -513,8 +513,28 @@ C.eq(vm["slider5"], 1.0, "Linear sets Phase")
 g.frame(mouse=(0, 0))
 st = [t["text"] for t in g.texts if t["y"] > vm["cvy"] + vm["cvh"]]
 C.ok(any(s.startswith("Linear phase: 96 ms of delay") for s in st), f"and the status line gives its delay {st[:1]}")
+for label, q, ms in (("Highest", 2, 352), ("High", 1, 181)):
+    vm["design_req"] = 0
+    g.click(label)
+    g.frame(mouse=(0, 0))
+    C.eq(vm["slider7"], float(q), f"{label} sets REAPER's Quality slider")
+    C.eq(vm["design_req"], 1.0, "and the filter is made again")
+    C.ok(ctl(vm, 605 + q)["kind"] == 2 and ctl(vm, 605)["kind"] == 1, f"{label} is shown chosen, Normal not")
+    st = [t["text"] for t in g.texts if t["y"] > vm["cvy"] + vm["cvh"]]
+    C.ok(any(s.startswith(f"Linear phase: {ms} ms of delay") for s in st), f"Linear at {label}: {ms} ms of delay, said at once {st[:1]}")
+    hig(fx, f"Quality {label}")
+g.click("Normal")
+C.eq(vm["slider7"], 0.0, "Normal")
 g.click("Natural")
 C.eq(vm["slider5"], 0.0, "Natural")
+g.click("Highest")
+g.frame(mouse=(0, 0))
+st = [t["text"] for t in g.texts if t["y"] > vm["cvy"] + vm["cvh"]]
+C.ok(any(s.startswith("Natural phase: 11 ms of delay") for s in st), f"Natural at Highest: still 11 ms {st[:1]}")
+c = ctl(vm, 606)
+for _ in range(20):
+    g.frame(mouse=(c["x"] + 5, c["y"] + 5), cap=0)
+C.ok(any(t["text"].startswith("High quality: a filter twice as long") for t in g.texts), "High's tooltip says what it does")
 
 # --------------------------------------------------------------------------
 # Menus

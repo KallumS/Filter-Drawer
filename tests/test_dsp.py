@@ -277,6 +277,82 @@ C.ok(np.all(np.isfinite(out)) and np.max(np.abs(out)) < 4, "Sweeping Shift: noth
 C.ok(vm["designs"] > 8, "and the filter follows the sweep")
 
 # --------------------------------------------------------------------------
+# Quality: a longer filter for finer bass, the same delay in Natural
+
+for sr, nat, lin in ((24000.0, (4096, 8192, 16384), (4096, 8192, 16384)),
+                     (48000.0, (8192, 16384, 16384), (8192, 16384, 32768)),
+                     (96000.0, (16384, 16384, 16384), (16384, 32768, 32768))):
+    fx = C.load(srate=sr)
+    vm = fx.vm
+    part = int(vm["PART"])
+    for phase, want_len in ((0, nat), (1, lin)):
+        got, lat = [], []
+        for q in range(3):
+            fx.set_slider(5, phase)
+            fx.set_slider(7, q)
+            settle(fx)
+            got.append(int(vm["FIRLEN"]))
+            lat.append(int(vm["pdc_delay"]))
+            C.eq(int(vm["KPART"]) * part, int(vm["FIRLEN"]), f"{sr / 1000:g} kHz: the pieces cover the whole filter")
+        word = ("Natural", "Linear")[phase]
+        C.eq(tuple(got), want_len, f"{sr / 1000:g} kHz, {word}: Normal, High, Highest are {want_len} samples")
+        C.eq(lat, [part + (n // 2 if phase else 0) for n in want_len],
+             f"{sr / 1000:g} kHz, {word}: the delay REAPER is told" + (" stays the same" if not phase else " grows by half the filter"))
+
+fx, vm = fresh()
+fx.set_slider(5, 1)
+for q, most in ((1, 0.5), (2, 0.15)):
+    fx.set_slider(7, q)
+    lib(fx, "Low Cut")
+    L, _ = impulse(fx)
+    errs = [abs(db_at(L, f) - want(fx, f)) for f in (30, 40, 50, 70)]
+    C.ok(max(errs) < most, f"Linear at {('Normal', 'High', 'Highest')[q]}: Low Cut within {most} dB from 30 Hz up ({max(errs):.2f}; Normal is 1.5)")
+narrow = lambda f: -40 * math.exp(-(math.log2(f / 50) / 0.04) ** 2)
+depth = []
+for q in (0, 1):
+    fx, vm = fresh()
+    fx.set_slider(7, q)
+    set_curve(fx, narrow)
+    settle(fx)
+    L, _ = impulse(fx)
+    depth.append(db_at(L, 50))
+C.ok(depth[0] > -25 and depth[1] < -30, f"Natural: a notch a 25th of an octave wide at 50 Hz is {-depth[0]:.0f} dB deep at Normal, {-depth[1]:.0f} at High")
+
+# a change of quality crossfades: the plain sound goes through untouched
+fx, vm = fresh()
+rng = np.random.default_rng(2)
+x = list(rng.uniform(-0.5, 0.5, 6000))
+out = []
+for k, q in enumerate((0, 2, 1, 0)):
+    fx.set_slider(7, q)
+    l, _ = run(fx, x[k * 1500:(k + 1) * 1500])
+    out += list(l)
+out = np.array(out)
+C.ok(vm["designs"] >= 4, "Changing Quality makes the filter again each time")
+C.ok(np.max(np.abs(out[256:] - np.array(x[:-256]))) < 1e-9,
+     "Flat, switching Normal, Highest, High, Normal while it plays: the sound comes through exactly, 256 samples late throughout")
+fx, vm = fresh()
+lib(fx, "Telephone")
+tone = [0.8 * math.sin(2 * math.pi * 1000 * i / SR) for i in range(6000)]
+out = []
+for k, q in enumerate((0, 2, 0)):
+    fx.set_slider(7, q)
+    l, _ = run(fx, tone[k * 2000:(k + 1) * 2000])
+    out += list(l)
+out = np.array(out)
+steps = np.abs(np.diff(out[600:]))
+g1k = 10 ** (want(fx, 1000) / 20)
+C.ok(np.max(steps) <= 2 * math.pi * 1000 / SR * 0.8 * g1k * 1.05, "Telephone, switching quality under a 1 kHz tone: no click")
+fx, vm = fresh()
+fx.set_slider(7, 2)
+settle(fx)
+d0 = vm["designs"]
+for k in range(80):
+    vm["design_req"] = 1
+    fx.block(64)
+C.ok(vm["designs"] - d0 <= math.ceil(80 * 64 / (512 * 4)) + 1, f"Highest, drawing: the filter is made at most every 2048 samples ({int(vm['designs'] - d0)} in 5120)")
+
+# --------------------------------------------------------------------------
 # The deepest curve stays finite; nonsense doesn't break it
 
 fx, vm = fresh()

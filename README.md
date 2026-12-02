@@ -67,13 +67,22 @@ selected.
 | **Output** | The level of what comes out. |
 | **Natural / Linear** | Natural, as an analogue filter: the least delay. Linear keeps every frequency's timing, with more delay and a little pre-echo before sharp sounds. |
 | **Bypass** | The plain sound, to compare (Space). |
+| **Quality** | Normal, High or Highest: a filter two or four times as long, for finer detail in the bass - a steep low cut closer to what you drew, a narrow notch at 50 Hz deeper. More work for your computer, and more delay in Linear. |
 
-All six are REAPER's own sliders, so they can be automated; drag one in
+All seven are REAPER's own sliders, so they can be automated; drag one in
 the window while writing automation and REAPER records it. Double-click a
 slider to put it back.
 
-Filter Drawer delays the sound by 11 ms in Natural, 96 ms in Linear;
-REAPER makes up for it, so everything stays in time on playback.
+Filter Drawer delays the sound by 11 ms in Natural, at any quality. In
+Linear: 96 ms at Normal, 181 at High, 352 at Highest. REAPER makes up for
+it, so everything stays in time on playback.
+
+**Why no oversampling?** Oversampling helps effects that add new
+frequencies, like saturation, whose highest harmonics would otherwise fold
+back down as harsh tones. A filter only turns frequencies up or down, and
+Filter Drawer's follows your curve right to the top of the range, so
+oversampling would cost CPU and delay and change nothing you'd hear.
+Quality is where it can be finer: the bass.
 
 ## The library
 
@@ -117,12 +126,12 @@ Interface Guidelines, in the house style of Good Idea and Audio Drawer.
 `CLAUDE.md` explains the code; `docs/decisions/` why it is the way it is.
 
 The tests run the real effect outside REAPER, in Audio Drawer's EEL2
-interpreter: `tools/test.sh` (Python 3 with numpy and Pillow), about 700
+interpreter: `tools/test.sh` (Python 3 with numpy and Pillow), about 770
 checks.
 
 ## Status
 
-Version 1.0. It has passed every check outside REAPER, but has not yet
+Version 1.1 (Quality added). It has passed every check outside REAPER, but has not yet
 been run inside REAPER: if anything doesn't load or behave as described
 here, that is the first thing to fix.
 

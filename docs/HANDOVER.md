@@ -14,7 +14,7 @@ Drawer (KallumS/Audio-Drawer). I'm a musician, not a programmer, so please
 explain everything in musical terms (what I'll hear, which frequencies and
 notes), with numbers you've measured.
 
-Where we are: **version 1.0**, published in `index.xml` (on the branch
+Where we are: **version 1.1** (1.0 plus a Quality choice), published in `index.xml` (on the branch
 `claude/eager-hopper-ca44bl` until I merge it). It follows the house style
 of my Good Idea repo (KallumS/Good-Idea) and Apple's HIG. It has passed
 every test outside REAPER but has **not been run in REAPER yet** - if I

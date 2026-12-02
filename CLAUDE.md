@@ -26,7 +26,7 @@ Drawer does; for the house style, what Good Idea does.
 | `tests/eel.py` | Audio Drawer's EEL2 interpreter and JSFX loader, unchanged (0002). |
 | `tests/gfx_mock.py` | `@gfx` drawn into a Pillow image; mouse, keys and menus driven by the tests. Audio Drawer's, unchanged. |
 | `tests/check.py` | `ok`, `eq`, `near`, `done`; `load`, `curve`, `set_curve`, `call` (any script function by name). |
-| `tools/test.sh` | Every suite (about a minute and a half). |
+| `tools/test.sh` | Every suite (about three minutes). |
 | `tools/bite.sh` | Breaks the code on purpose in a copy and runs a suite: proves a test bites. |
 | `tools/shot.py` | Screenshots (the README's, at 200%). |
 | `tools/backup.py` | The chat, from the session's transcript, as an `.odt` in `docs/`. |
@@ -77,7 +77,7 @@ Audio Drawer's list, all of which holds here. Read it before writing EEL2.
   A spectrum only multiplied by another in the same order needs neither:
   the convolution uses none. A buffer an `fft` runs on must not cross a
   65536 boundary (the map below keeps them inside one).
-- A slider set from the window: assign `sliderN`, call
+- A slider set from the window (`set_slider`, sliders 1-7): assign `sliderN`, call
   `slider_automate(mask)` (bit N-1), and set `design_req` - `@slider` does
   not run by itself (`set_slider`).
 
@@ -90,15 +90,15 @@ Audio Drawer's list, all of which holds here. Read it before writing EEL2.
 | `RESP`, `SPEC` | 3072, 4096 | what the filter really does, and what comes in, dB per point |
 | `THUMBS`, `USERUSED`, `USER` | 5120, 7168, 8192 | thumbnails (64 a curve), the user's eight curves |
 | `INL` … `OUTR` | 16384.. | a piece's worth of input, the one before, and output, left and right |
-| `FIR` | 24576 | the filter, `FIRLEN` |
+| `FIR` | 24576 | the filter, `FIRLEN` (at most 32768) |
 | `HIST` | 65536 | the history ring, 64 curves |
 | `RING` | 131072 | the last `ANAN` (8192) samples in, for the spectrum |
 | `WORK`, `ACC`, `ACC2` | 196608.. | a block's spectrum; the filtered block, old and new filter |
 | `ANA` | 262144 | the spectrum's fft |
-| `FDL` | 327680 | the last 16 blocks' spectra |
-| `HSET` | 393216 | two sets of the pieces' spectra, 65536 apart (`hset_on` plays) |
-| `DES` | 524288 | designing, `2 * ND` |
-| `UIMEM` | 589824 | the window's: `CTL`, `CTLP`, `MENUACT` |
+| `FDL` | 327680 | the last `FDLN` blocks' spectra: a ring of 131072, long enough for the longest filter |
+| `HSET` | 458752 | two sets of the pieces' spectra, 131072 apart (`hset_on` plays; `hk0`, `hk1` their counts) |
+| `DES` | 720896 | designing, `2 * ND` (at most 65536) |
+| `UIMEM` | 786432 | the window's: `CTL`, `CTLP`, `MENUACT` |
 
 `options:maxmem=1048576`.
 
@@ -122,12 +122,17 @@ Audio Drawer's list, all of which holds here. Read it before writing EEL2.
 
 ## The sound
 
-- **Sizes** (`dsp_setup`): `FIRLEN` 4096 up to 25 kHz, 8192 up to 50 kHz,
-  16384 above; 16 pieces (`KPART`) of `PART` = `FIRLEN`/16; designs at
-  `ND` = 2 · `FIRLEN`.
+- **Sizes** (`dsp_setup`, `dsp_sizes`, `fir_len`): `FIRBASE` 4096 up to
+  25 kHz, 8192 up to 50 kHz, 16384 above; `PART` = `FIRBASE`/16 always.
+  **Quality** (slider 7) makes `FIRLEN` = `FIRBASE` × 1, 2 or 4, at most
+  16384 in Natural and 32768 in Linear (0010); `KPART` = `FIRLEN`/`PART`
+  pieces; designs at `ND` = 2 · `FIRLEN`, at most 32768 (REAPER's largest
+  `fft`). `fir_len()` is what the sliders ask for, `FIRLEN` what was last
+  made.
 - **Making the filter** (`design_run(set)`), in `@block` when `design_req`
-  is set, no crossfade is waiting, and 2 · `PART` samples have passed
-  since the last: the gain asked for at each of `ND`/2 + 1 frequencies
+  is set, no crossfade is waiting, and 2 · `PART` × `FIRLEN`/`FIRBASE`
+  samples have passed since the last (`dsp_sizes` first, and the set
+  records its `KPART`): the gain asked for at each of `ND`/2 + 1 frequencies
   (`want_db`: the curve moved by Shift, times Amount), then
   - Natural: log magnitude → `ifft` → the cepstrum folded onto one side
     → `fft` → exp → `ifft`; the last half of the FIR faded out;
@@ -137,12 +142,13 @@ Audio Drawer's list, all of which holds here. Read it before writing EEL2.
   not playing; and `RESP` from the FIR's own spectrum. `xf_on` = 1.
 - **Filtering** (`dsp_sample`, `dsp_frame`): left in the real part, right
   in the imaginary. Each full piece: the last two pieces of input →
-  `fft` → into `FDL`; the sum over pieces of `FDL` (that many blocks ago)
-  times the piece's spectrum → `ifft` → the second half is the output,
+  `fft` → into the `FDL` ring (`FDLN` slots); the sum over the set's
+  pieces of `FDL` (that many blocks ago) times the piece's spectrum → `ifft` → the second half is the output,
   played during the next piece. While `xf_on`, both sets are summed and
   crossfaded across the piece, then the new set plays.
 - **The delay** (`dsp_latency`, given to `pdc_delay` every block): `PART`,
-  plus `FIRLEN`/2 in Linear.
+  plus `fir_len()`/2 in Linear - so the status line says the new delay as
+  soon as Quality or Phase is chosen.
 - **The spectrum** (`ana_update`, from `@gfx` every other frame once a
   quarter of `ANAN` new samples are in): Hann window, `fft`, the loudest
   bin in each point's range (or between two bins), dB full scale plus 3 dB
@@ -185,13 +191,14 @@ FILTER_DRAWER_SAY=1 python3 tests/test_dsp.py    # passing checks too
 | | |
 | --- | --- |
 | `test_curve.py` | Points and frequencies; every edit, brush and drag-edit by what it promises; the history (names, undo, redo, the 64-step ring); all 16 library curves by their shape (corners, slopes, depths, formants, harmonics, steps); thumbnails. |
-| `test_dsp.py` | Sizes at six sample rates; the delay against `pdc_delay`; Flat is exact; the filter measured against the curve (Low Cut, Notch, Vowel Ah, Rings on A; Natural and Linear; 24 and 48 kHz); minimum phase and linear phase by their shape; a brick wall's depth in Linear; left and right apart; Amount, Shift, Mix (in line in Linear too), Output, Bypass; RESP against what is heard; the crossfade (no click, no burst); designs throttled and only when asked; a Shift sweep; the deepest curve; the sample rate changing; what a project keeps; the spectrum. |
-| `test_ui.py` | Apple's HIG on every state (colours from the scheme, text 7:1 from the pixels under it, nothing off the window, controls 28 tall, none overlapping, labels fitting, ink bars) at 100-200% and three window sizes; the spectrum's colours; the status line's words; every tool on the canvas; the handles; Move; Esc; every tool key; every shortcut; Tab, the ring, Return, arrows; text size keys; the sliders (REAPER's, double-click to reset); every menu item doing what it says, on the selection; the library and Mine; Mac and Windows wording; the writing rules. |
+| `test_dsp.py` | Sizes at six sample rates; the delay against `pdc_delay`; Flat is exact; the filter measured against the curve (Low Cut, Notch, Vowel Ah, Rings on A; Natural and Linear; 24 and 48 kHz); minimum phase and linear phase by their shape; a brick wall's depth in Linear; left and right apart; Amount, Shift, Mix (in line in Linear too), Output, Bypass; RESP against what is heard; the crossfade (no click, no burst); designs throttled and only when asked; a Shift sweep; the deepest curve; Quality (lengths at three rates and both phases, the delay, finer bass measured, switching while it plays bit-exact and without a click, throttled); the sample rate changing; what a project keeps; the spectrum. |
+| `test_ui.py` | Apple's HIG on every state (colours from the scheme, text 7:1 from the pixels under it, nothing off the window, controls 28 tall, none overlapping, labels fitting, ink bars) at 100-200% and three window sizes; the spectrum's colours; the status line's words; every tool on the canvas; the handles; Move; Esc; every tool key; every shortcut; Tab, the ring, Return, arrows; text size keys; the sliders (REAPER's, double-click to reset); Quality's buttons and the delay they say; every menu item doing what it says, on the selection; the library and Mine; Mac and Windows wording; the writing rules. |
 
 **Prove a test bites** (`tools/bite.sh "what" test_x.py "r(path, old,
 new)"`): a sabotage must change behaviour; a MISSED is a gap or a dead
 sabotage - find which. 55 sabotages were run on 1.0; seven were missed at
-first and the tests strengthened (see the session log). `bite.sh` gives a
+first and the tests strengthened (see the session log). 10 more on 1.1's
+Quality. `bite.sh` gives a
 suite 15 minutes: a sabotage that makes a test run forever reports
 "BIT (timed out)", so keep the tests' loops bounded.
 
@@ -219,14 +226,20 @@ lives; the interpreter must be as strict as REAPER). New here:
   at load, which asks for the filter; a window test of "the slider asks
   for the filter" passed with the asking removed until the test cleared
   the flag first.
+- **REAPER's largest `fft` is 32768.** A minimum-phase filter needs an
+  FFT twice its length; made with one only as long, Natural at 32768 was
+  worse than at 16384. Measure before assuming longer is better.
+- **A new row in the bar over the canvas costs the stacked layout a row
+  of tools**: at 560×420 the tools vanished until the stacked canvas could
+  shrink to 110 points.
 - **A peak must be wider than the grid.** "Rings on A" first made 12 Hz
   peaks, which the curve's points (15 Hz apart at 2 kHz) half missed; the
   peaks now widen with frequency.
 
-**Not yet run in REAPER.** 1.0 has passed every test here, but no one has
+**Not yet run in REAPER.** 1.1 has passed every test here, but no one has
 loaded it in REAPER yet. When the user does, what they report comes first:
 REAPER's compiler, LICE's drawing, the audio thread and the CPU a design
-takes are only checked there.
+takes (and Highest's 64 pieces) are only checked there.
 
 **Left open** (none asked for yet): a separate curve for left and right,
 or for mid and side; a dynamic curve (moving with the level, as a dynamic
