@@ -126,7 +126,7 @@ Interface Guidelines, in the house style of Good Idea and Audio Drawer.
 `CLAUDE.md` explains the code; `docs/decisions/` why it is the way it is.
 
 The tests run the real effect outside REAPER, in Audio Drawer's EEL2
-interpreter: `tools/test.sh` (Python 3 with numpy and Pillow), about 770
+interpreter: `tools/test.sh` (Python 3 with numpy and Pillow), 769
 checks.
 
 ## Status

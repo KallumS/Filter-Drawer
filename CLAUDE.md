@@ -198,7 +198,9 @@ FILTER_DRAWER_SAY=1 python3 tests/test_dsp.py    # passing checks too
 new)"`): a sabotage must change behaviour; a MISSED is a gap or a dead
 sabotage - find which. 55 sabotages were run on 1.0; seven were missed at
 first and the tests strengthened (see the session log). 10 more on 1.1's
-Quality. `bite.sh` gives a
+Quality; one (a set forgetting its own number of pieces) was missed at
+first - the test's noise was shorter than the pieces it should reach -
+and now bites. `bite.sh` gives a
 suite 15 minutes: a sabotage that makes a test run forever reports
 "BIT (timed out)", so keep the tests' loops bounded.
 

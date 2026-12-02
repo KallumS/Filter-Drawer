@@ -343,6 +343,31 @@ out = np.array(out)
 steps = np.abs(np.diff(out[600:]))
 g1k = 10 ** (want(fx, 1000) / 20)
 C.ok(np.max(steps) <= 2 * math.pi * 1000 / SR * 0.8 * g1k * 1.05, "Telephone, switching quality under a 1 kHz tone: no click")
+# Highest to Normal under a curve that rings long (the narrow 50 Hz
+# notch, past the 16 pieces Normal has): one piece's crossfade between
+# exactly what each quality does on its own
+outs = []
+x = list(np.random.default_rng(4).uniform(-0.5, 0.5, 8000))
+for qs in ((2, 2), (0, 0), (2, 0)):
+    fx, vm = fresh()
+    set_curve(fx, narrow)
+    fx.set_slider(7, qs[0])
+    settle(fx)
+    a1, _ = run(fx, x[:6000])      # longer than Normal's 16 pieces, so the
+    fx.set_slider(7, qs[1])        # old filter's later pieces have sound to work on
+    a2, _ = run(fx, x[6000:])
+    outs.append(np.concatenate([a1, a2]))
+A, B, Cq = outs
+part = int(vm["PART"])
+diff = np.nonzero(np.abs(Cq - A) > 1e-9)[0]
+i0 = int(diff[0]) if len(diff) else -1
+C.ok(i0 >= 6000 and i0 % part == 0, f"Highest to Normal: the change starts on a piece's edge, after the switch ({i0})")
+if i0 >= 0:
+    w = (np.arange(part) + 0.5) / part
+    mixed = A[i0:i0 + part] * (1 - w) + B[i0:i0 + part] * w
+    C.ok(np.max(np.abs(Cq[i0:i0 + part] - mixed)) < 1e-9, "for one piece, an exact crossfade of what Highest and Normal each do")
+    C.ok(np.max(np.abs(Cq[i0 + part:] - B[i0 + part:])) < 1e-9, "then exactly Normal")
+
 fx, vm = fresh()
 fx.set_slider(7, 2)
 settle(fx)
