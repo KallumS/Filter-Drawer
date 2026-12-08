@@ -29,7 +29,8 @@ Drawer does; for the house style, what Good Idea does.
 | `tools/test.sh` | Every suite (about three minutes). |
 | `tools/bite.sh` | Breaks the code on purpose in a copy and runs a suite: proves a test bites. |
 | `tools/shot.py` | Screenshots (the README's, at 200%). |
-| `tools/backup.py` | The chat, from the session's transcript, as an `.odt` in `docs/`. |
+| `tools/backup.py` | The chat, from the session's transcript, as an `.odt` in `docs/`: the user's messages and Claude's replies only (no tool output, no task or hook notices, no usage-limit notices). |
+| `docs/Filter Drawer backup 081226.odt` | The first session's chat (2-8 December 2026: 1.0 and 1.1). |
 | `docs/decisions/` | Why things are the way they are. |
 | `docs/sessions/` | What happened in a session. |
 | `docs/HANDOVER.md` | The prompt to start a fresh session with. |

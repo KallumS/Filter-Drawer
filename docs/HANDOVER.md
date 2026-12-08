@@ -18,7 +18,13 @@ Where we are: **version 1.1** (1.0 plus a Quality choice), published in `index.x
 `claude/eager-hopper-ca44bl` until I merge it). It follows the house style
 of my Good Idea repo (KallumS/Good-Idea) and Apple's HIG. It has passed
 every test outside REAPER but has **not been run in REAPER yet** - if I
-report what happens when I load it, start there.
+report what happens when I load it, start there. The first session's
+chat is in `docs/Filter Drawer backup 081226.odt`.
+
+Already settled, so please don't redo them: I asked for oversampling and
+we chose a Quality choice instead, because a filter doesn't need it
+(decision 0010); the colours and HIG rules are Good Idea's, as Audio
+Drawer built them (0007, 0008).
 
 Before you change anything, please:
 
