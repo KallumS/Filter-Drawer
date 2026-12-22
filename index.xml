@@ -38,6 +38,13 @@
         <source file="fd_dsp.jsfx-inc">https://raw.githubusercontent.com/KallumS/Filter-Drawer/1763a77f0acb1208551f98b565b0a3af55752a0a/effects/fd_dsp.jsfx-inc</source>
         <source file="fd_ui.jsfx-inc">https://raw.githubusercontent.com/KallumS/Filter-Drawer/1763a77f0acb1208551f98b565b0a3af55752a0a/effects/fd_ui.jsfx-inc</source>
       </version>
+      <version name="1.2" author="kallums" time="2026-12-22T19:47:48Z">
+        <changelog><![CDATA[Themes: View → Theme shows the window in any of Kalibre's eleven colour themes. What a click changes now fades (Fades in the same menu turns them off). No line under a chosen button: its colour says it's chosen.]]></changelog>
+        <source main="main" file="Filter Drawer.jsfx">https://raw.githubusercontent.com/KallumS/Filter-Drawer/fc7ff37c2b4278b04b95a2982914fc49b4e27d83/effects/Filter%20Drawer.jsfx</source>
+        <source file="fd_curve.jsfx-inc">https://raw.githubusercontent.com/KallumS/Filter-Drawer/fc7ff37c2b4278b04b95a2982914fc49b4e27d83/effects/fd_curve.jsfx-inc</source>
+        <source file="fd_dsp.jsfx-inc">https://raw.githubusercontent.com/KallumS/Filter-Drawer/fc7ff37c2b4278b04b95a2982914fc49b4e27d83/effects/fd_dsp.jsfx-inc</source>
+        <source file="fd_ui.jsfx-inc">https://raw.githubusercontent.com/KallumS/Filter-Drawer/fc7ff37c2b4278b04b95a2982914fc49b4e27d83/effects/fd_ui.jsfx-inc</source>
+      </version>
     </reapack>
 
   </category>
