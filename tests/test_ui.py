@@ -38,6 +38,7 @@ def fresh(w=1040, h=640, mac=False):
     fx = C.load(srate=SR, host={"files": files, "track": 3})
     g = fx.gfx
     g.w, g.h = w, h
+    fx.vm["slider9"] = 1     # the fades have a suite of their own (test_look.py)
     g.frame(mouse=(0, 0), cap=0)
     return fx, fx.vm, g
 
@@ -115,15 +116,15 @@ def hig(fx, what):
             if not inside:
                 narrow.append(c["id"])
     C.ok(not narrow, f"{what}: every button wide enough for its label {narrow[:5]}")
-    # a chosen button carries an ink bar under its label, not colour alone
-    nobar = []
+    # no line under a chosen button: the accent says it
+    lined = []
     for c in cs:
         if c["kind"] == 2 and c["id"] < 400:
             bars = [op for op in g.ops if op[0] == "rect" and op[-1][:3] == (0x14, 0x17, 0x1C) and op[5]
                     and c["x"] <= op[1] and op[1] + op[3] <= c["x"] + c["w"] and c["y"] + c["h"] / 2 < op[2] < c["y"] + c["h"]]
-            if not bars:
-                nobar.append(c["id"])
-    C.ok(not nobar, f"{what}: every chosen button has its ink bar {nobar[:5]}")
+            if bars:
+                lined.append(c["id"])
+    C.ok(not lined, f"{what}: no line under a chosen button {lined[:5]}")
 
 
 N = 1024

@@ -193,7 +193,7 @@ FILTER_DRAWER_SAY=1 python3 tests/test_dsp.py    # passing checks too
 | --- | --- |
 | `test_curve.py` | Points and frequencies; every edit, brush and drag-edit by what it promises; the history (names, undo, redo, the 64-step ring); all 16 library curves by their shape (corners, slopes, depths, formants, harmonics, steps); thumbnails. |
 | `test_dsp.py` | Sizes at six sample rates; the delay against `pdc_delay`; Flat is exact; the filter measured against the curve (Low Cut, Notch, Vowel Ah, Rings on A; Natural and Linear; 24 and 48 kHz); minimum phase and linear phase by their shape; a brick wall's depth in Linear; left and right apart; Amount, Shift, Mix (in line in Linear too), Output, Bypass; RESP against what is heard; the crossfade (no click, no burst); designs throttled and only when asked; a Shift sweep; the deepest curve; Quality (lengths at three rates and both phases, the delay, finer bass measured, switching while it plays bit-exact and without a click, throttled); the sample rate changing; what a project keeps; the spectrum. |
-| `test_ui.py` | Apple's HIG on every state (colours from the scheme, text 7:1 from the pixels under it, nothing off the window, controls 28 tall, none overlapping, labels fitting, ink bars) at 100-200% and three window sizes; the spectrum's colours; the status line's words; every tool on the canvas; the handles; Move; Esc; every tool key; every shortcut; Tab, the ring, Return, arrows; text size keys; the sliders (REAPER's, double-click to reset); Quality's buttons and the delay they say; every menu item doing what it says, on the selection; the library and Mine; Mac and Windows wording; the writing rules. |
+| `test_ui.py` | Apple's HIG on every state (colours from the scheme, text 7:1 from the pixels under it, nothing off the window, controls 28 tall, none overlapping, labels fitting) at 100-200% and three window sizes; the spectrum's colours; the status line's words; every tool on the canvas; the handles; Move; Esc; every tool key; every shortcut; Tab, the ring, Return, arrows; text size keys; the sliders (REAPER's, double-click to reset); Quality's buttons and the delay they say; every menu item doing what it says, on the selection; the library and Mine; Mac and Windows wording; the writing rules. |
 
 **Prove a test bites** (`tools/bite.sh "what" test_x.py "r(path, old,
 new)"`): a sabotage must change behaviour; a MISSED is a gap or a dead
@@ -248,3 +248,14 @@ takes (and Highest's 64 pieces) are only checked there.
 or for mid and side; a dynamic curve (moving with the level, as a dynamic
 EQ); automating the curve itself, or morphing between two; a sidechain
 spectrum; snapping the pencil to notes; zooming the canvas.
+
+## Themes and fades
+
+The window is drawn in one of eleven themes, chosen in View → Theme (0011),
+and what a click changes fades. The `kt_…` functions hold both. Colours stay
+written in the house scheme and are turned as they're set, so **every new
+`gfx_set` or `gfx_r = …` goes through the function that ends with
+`kt_turn()`**. `kt_begin()` starts a frame and `kt_end()` ends it; images 126
+and 127 are theirs. New sliders go after Theme and Fades. `kt_host` set by the
+host (Kalibre) means it does both itself. The code is the same in the whole
+family: change it everywhere or nowhere.
