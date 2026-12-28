@@ -140,9 +140,9 @@ checks.
 
 ## Status
 
-Version 1.1 (Quality added). It has passed every check outside REAPER, but has not yet
+Version 1.4. It has passed every check outside REAPER, but has not yet
 been run inside REAPER: if anything doesn't load or behave as described
-here, that is the first thing to fix.
+here, that is the first thing to fix. Quality came in 1.1. Kalibre's themes and what a click changes fading came in 1.2 (22 December 2026), and its twenty themes in 1.4 (28 December).
 
 ## Licence
 
