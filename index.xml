@@ -52,6 +52,13 @@
         <source file="fd_dsp.jsfx-inc">https://raw.githubusercontent.com/KallumS/Filter-Drawer/cdbaeb29accd9fdb55ba2d20febd1a2b5c956390/effects/fd_dsp.jsfx-inc</source>
         <source file="fd_ui.jsfx-inc">https://raw.githubusercontent.com/KallumS/Filter-Drawer/cdbaeb29accd9fdb55ba2d20febd1a2b5c956390/effects/fd_ui.jsfx-inc</source>
       </version>
+      <version name="1.4" author="kallums" time="2026-12-28T19:32:26Z">
+        <changelog><![CDATA[Twenty themes to choose from now: Porcelain is gone. Whichever other theme you use stays as it is.]]></changelog>
+        <source main="main" file="Filter Drawer.jsfx">https://raw.githubusercontent.com/KallumS/Filter-Drawer/d1b4420dbfd809e16c08a285993475e1af2cec70/effects/Filter%20Drawer.jsfx</source>
+        <source file="fd_curve.jsfx-inc">https://raw.githubusercontent.com/KallumS/Filter-Drawer/d1b4420dbfd809e16c08a285993475e1af2cec70/effects/fd_curve.jsfx-inc</source>
+        <source file="fd_dsp.jsfx-inc">https://raw.githubusercontent.com/KallumS/Filter-Drawer/d1b4420dbfd809e16c08a285993475e1af2cec70/effects/fd_dsp.jsfx-inc</source>
+        <source file="fd_ui.jsfx-inc">https://raw.githubusercontent.com/KallumS/Filter-Drawer/d1b4420dbfd809e16c08a285993475e1af2cec70/effects/fd_ui.jsfx-inc</source>
+      </version>
     </reapack>
 
   </category>
