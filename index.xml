@@ -59,6 +59,13 @@
         <source file="fd_dsp.jsfx-inc">https://raw.githubusercontent.com/KallumS/Filter-Drawer/d1b4420dbfd809e16c08a285993475e1af2cec70/effects/fd_dsp.jsfx-inc</source>
         <source file="fd_ui.jsfx-inc">https://raw.githubusercontent.com/KallumS/Filter-Drawer/d1b4420dbfd809e16c08a285993475e1af2cec70/effects/fd_ui.jsfx-inc</source>
       </version>
+      <version name="1.4.1" author="kallums" time="2026-12-31T10:18:25Z">
+        <changelog><![CDATA[Fixed: changing from Natural to Linear while playing no longer sounds everything twice. Changing to or from Linear, or Linear's Quality, now makes a short silence instead, so choose before you play. Fixed: the curve stays at its own pitch if the sample rate changes.]]></changelog>
+        <source main="main" file="Filter Drawer.jsfx">https://raw.githubusercontent.com/KallumS/Filter-Drawer/be6249cb9730615aad1bc9fd860bf7b172d77a28/effects/Filter%20Drawer.jsfx</source>
+        <source file="fd_curve.jsfx-inc">https://raw.githubusercontent.com/KallumS/Filter-Drawer/be6249cb9730615aad1bc9fd860bf7b172d77a28/effects/fd_curve.jsfx-inc</source>
+        <source file="fd_dsp.jsfx-inc">https://raw.githubusercontent.com/KallumS/Filter-Drawer/be6249cb9730615aad1bc9fd860bf7b172d77a28/effects/fd_dsp.jsfx-inc</source>
+        <source file="fd_ui.jsfx-inc">https://raw.githubusercontent.com/KallumS/Filter-Drawer/be6249cb9730615aad1bc9fd860bf7b172d77a28/effects/fd_ui.jsfx-inc</source>
+      </version>
     </reapack>
 
   </category>
