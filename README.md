@@ -82,9 +82,24 @@ All seven are REAPER's own sliders, so they can be automated; drag one in
 the window while writing automation and REAPER records it. Double-click a
 slider to put it back.
 
-Filter Drawer delays the sound by 11 ms in Natural, at any quality. In
-Linear: 96 ms at Normal, 181 at High, 352 at Highest. REAPER makes up for
-it, so everything stays in time on playback.
+How long Filter Drawer delays the sound, and where two qualities are the
+same filter, depend on the project's sample rate:
+
+| | 44.1 kHz | 48 kHz | 96 kHz |
+| --- | --- | --- | --- |
+| **Natural**, any quality | 12 ms | 11 ms | 11 ms |
+| **Linear**, Normal | 104 ms | 96 ms | 96 ms |
+| **Linear**, High | 197 ms | 181 ms | 181 ms |
+| **Linear**, Highest | 383 ms | 352 ms | 181 ms (the same as High) |
+
+In Natural, Highest is the same filter as High at 44.1 and 48 kHz, and at
+96 kHz all three are the same: already as long as REAPER allows. REAPER
+makes up for the delay, so everything stays in time on playback.
+
+Choosing Natural or Linear, or another Quality in Linear, while the track
+plays drops the sound out for about as long as the new delay: the two can't
+be heard together without everything sounding twice. So choose them before
+you play or record, and don't automate them mid-phrase.
 
 **Why no oversampling?** Oversampling helps effects that add new
 frequencies, like saturation, whose highest harmonics would otherwise fold
@@ -116,8 +131,7 @@ With ReaPack: **Extensions > ReaPack > Import repositories…**, paste
     https://raw.githubusercontent.com/KallumS/Filter-Drawer/main/index.xml
 
 then **Extensions > ReaPack > Browse packages**, find **Filter Drawer**
-and install it. (That address works once this repository's work is on its
-main branch.)
+and install it.
 
 By hand: copy the four files in `effects/` into one folder in REAPER's
 `Effects` folder (Options > Show REAPER resource path), then add **JS:

@@ -27,6 +27,7 @@ Drawer does; for the house style, what Good Idea does.
 | `tests/gfx_mock.py` | `@gfx` drawn into a Pillow image; mouse, keys and menus driven by the tests. Audio Drawer's, unchanged. |
 | `tests/check.py` | `ok`, `eq`, `near`, `done`; `load`, `curve`, `set_curve`, `call` (any script function by name). |
 | `tools/test.sh` | Every suite (about three minutes). |
+| `tools/check_install.py` | After a release: fetches the README's ReaPack address and compares every file with the commit's. Needs the network, so not in `test.sh`. |
 | `tools/bite.sh` | Breaks the code on purpose in a copy and runs a suite: proves a test bites. |
 | `tools/shot.py` | Screenshots (the README's, at 200%). |
 | `tools/backup.py` | The chat, from the session's transcript, as an `.odt` in `docs/`: the user's messages and Claude's replies only (no tool output, no task or hook notices, no usage-limit notices). |
@@ -147,9 +148,12 @@ Audio Drawer's list, all of which holds here. Read it before writing EEL2.
   pieces of `FDL` (that many blocks ago) times the piece's spectrum → `ifft` → the second half is the output,
   played during the next piece. While `xf_on`, both sets are summed and
   crossfaded across the piece, then the new set plays.
-- **The delay** (`dsp_latency`, given to `pdc_delay` every block): `PART`,
-  plus `fir_len()`/2 in Linear - so the status line says the new delay as
-  soon as Quality or Phase is chosen.
+- **The delay** (`dsp_latency`): `PART`, plus `fir_len()`/2 in Linear - so
+  the status line says the new delay as soon as Quality or Phase is chosen.
+  REAPER is told `lat_on`, the delay of the filter playing. When the two
+  differ, `dsp_block` and `dsp_switch` change over in silence (0012):
+  `sw_state` 1 fading out, 2 out, 3 waiting for the new filter's first
+  sound, 4 fading in, 0 done.
 - **The spectrum** (`ana_update`, from `@gfx` every other frame once a
   quarter of `ANAN` new samples are in): Hann window, `fft`, the loudest
   bin in each point's range (or between two bins), dB full scale plus 3 dB
@@ -193,6 +197,7 @@ FILTER_DRAWER_SAY=1 python3 tests/test_dsp.py    # passing checks too
 | --- | --- |
 | `test_curve.py` | Points and frequencies; every edit, brush and drag-edit by what it promises; the history (names, undo, redo, the 64-step ring); all 16 library curves by their shape (corners, slopes, depths, formants, harmonics, steps); thumbnails. |
 | `test_dsp.py` | Sizes at six sample rates; the delay against `pdc_delay`; Flat is exact; the filter measured against the curve (Low Cut, Notch, Vowel Ah, Rings on A; Natural and Linear; 24 and 48 kHz); minimum phase and linear phase by their shape; a brick wall's depth in Linear; left and right apart; Amount, Shift, Mix (in line in Linear too), Output, Bypass; RESP against what is heard; the crossfade (no click, no burst); designs throttled and only when asked; a Shift sweep; the deepest curve; Quality (lengths at three rates and both phases, the delay, finer bass measured, switching while it plays bit-exact and without a click, throttled); the sample rate changing; what a project keeps; the spectrum. |
+| `test_runner.py` | `tools/test.sh` itself, with stand-in suites: one that fails, crashes or is missing makes it fail; `near()` refuses a NaN. |
 | `test_ui.py` | Apple's HIG on every state (colours from the scheme, text 7:1 from the pixels under it, nothing off the window, controls 28 tall, none overlapping, labels fitting) at 100-200% and three window sizes; the spectrum's colours; the status line's words; every tool on the canvas; the handles; Move; Esc; every tool key; every shortcut; Tab, the ring, Return, arrows; text size keys; the sliders (REAPER's, double-click to reset); Quality's buttons and the delay they say; every menu item doing what it says, on the selection; the library and Mine; Mac and Windows wording; the writing rules. |
 
 **Prove a test bites** (`tools/bite.sh "what" test_x.py "r(path, old,
@@ -259,3 +264,10 @@ written in the house scheme and are turned as they're set, so **every new
 and 127 are theirs. New sliders go after Theme and Fades. `kt_host` set by the
 host (Kalibre) means it does both itself. The code is the same in the whole
 family: change it everywhere or nowhere.
+
+## The sample rate
+
+`srate` is watched in `@block` as well as in `@init`: with `ext_noinit`,
+REAPER's documentation says not to rely on `@init` running when it changes.
+`dsp_block` runs `dsp_setup` and `design_now` again when `srate` isn't
+`dsp_rate`.
