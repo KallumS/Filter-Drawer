@@ -154,9 +154,10 @@ checks.
 
 ## Status
 
-Version 1.4. It has passed every check outside REAPER, but has not yet
+Version 1.4.1. It has passed every check outside REAPER, but has not yet
 been run inside REAPER: if anything doesn't load or behave as described
 here, that is the first thing to fix. Quality came in 1.1. Kalibre's themes and what a click changes fading came in 1.2 (22 December 2026), and its twenty themes in 1.4 (28 December).
+1.4.1 (31 December) changes between Natural and Linear in a short silence, not with everything heard twice, and keeps the curve at its pitch when the sample rate changes.
 
 ## Licence
 
