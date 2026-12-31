@@ -22,3 +22,4 @@ the standing rules; this holds the decisions behind them.
 | [0009](0009-shift-amount-and-the-sliders.md) | Amount, Shift, Mix, Output, Phase and Bypass are REAPER's sliders |
 | [0010](0010-quality-not-oversampling.md) | A Quality choice for finer bass, not oversampling, which a filter doesn't need |
 | [0011](0011-the-window-in-eleven-themes.md) | The window in eleven themes, what changes fades, and no bar under a chosen button |
+| [0012](0012-a-change-of-delay-is-made-in-silence.md) | A change of delay is made in silence, not crossfaded |

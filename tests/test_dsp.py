@@ -25,9 +25,9 @@ def fresh(sr=SR):
 def settle(fx):
     """Runs blocks until the filter asked for is the one playing."""
     vm = fx.vm
-    for _ in range(200):
+    for _ in range(600):
         fx.block(64)
-        if not vm["design_req"] and not vm["xf_on"]:
+        if not vm["design_req"] and not vm["xf_on"] and not vm["sw_state"]:
             break
     fx.block(int(vm["PART"]))
 
@@ -249,6 +249,100 @@ steps = np.abs(np.diff(out[300:]))
 C.ok(np.max(steps) <= 2 * math.pi * 1000 / SR * 0.8 * 1.05, "with no click: no step bigger than the tone's own")
 C.ok(np.max(np.abs(out)) < 0.8 * 1.05, "and no burst")
 
+# --------------------------------------------------------------------------
+# Between two delays (Natural and Linear, or Linear's Qualities): out,
+# over and back in, never both at once, and REAPER told what is playing
+
+def click_after(change, at=0, before=None):
+    """The peaks of one click that comes in `at` samples after a change."""
+    fx, vm = fresh()
+    if before:
+        before(fx)
+        settle(fx)
+    change(fx)
+    x = np.zeros(at + 3500)
+    x[at] = 1
+    L, _ = run(fx, x)
+    return [(int(k) - at, round(float(L[k]), 6)) for k in np.nonzero(np.abs(L) > 1e-6)[0]], int(vm["pdc_delay"])
+
+
+to_linear, to_natural = (lambda fx: fx.set_slider(5, 1)), (lambda fx: fx.set_slider(5, 0))
+for at in (0, 60, 130, 700, 5000):
+    heard, told = click_after(to_linear, at)
+    C.ok(len(heard) <= 1 and all(k == told for k, _ in heard), f"Natural to Linear, a click {at} samples on: never heard twice, nor early ({heard})")
+    heard, told = click_after(to_natural, at, to_linear)
+    C.ok(len(heard) <= 1 and all(k == told for k, _ in heard), f"Linear to Natural, a click {at} samples on: the same ({heard})")
+C.eq(click_after(to_linear, 5000), ([(2304, 1.0)], 2304), "Once over, exactly as it went in, at the delay REAPER is told")
+
+for name, before, change in (("Natural to Linear", None, to_linear), ("Linear to Natural", to_linear, to_natural),
+                             ("Linear, Normal to Highest", to_linear, lambda fx: fx.set_slider(7, 2))):
+    fx, vm = fresh()
+    if before:
+        before(fx)
+        settle(fx)
+    x = [0.8 * math.sin(2 * math.pi * 300 * i / SR) for i in range(26400 if "Highest" in name else 14400)]
+    parts, told, at = [], [], 6000
+    for pos in range(0, len(x), 60):
+        if pos == at:
+            change(fx)
+        was = vm["lat_on"]
+        l, _ = run(fx, x[pos:pos + 60])
+        parts += l.tolist()
+        if vm["lat_on"] != was:
+            C.ok(max(abs(v) for v in l) < 1e-9, f"{name}: the filters change over in silence")
+        told.append(vm["pdc_delay"] == vm["lat_on"])
+    out = np.array(parts[4000:])
+    C.ok(all(told), f"{name}: REAPER is always told the delay of the filter playing")
+    C.ok(np.max(np.abs(np.diff(out))) <= 2 * math.pi * 300 / SR * 0.8 * 1.15, f"{name}: no click under a tone")
+    lat = int(vm["pdc_delay"])
+    gone = np.nonzero(np.abs(out[at - 4000:]) > 0.4)[0]
+    C.ok(np.max(np.diff(gone)) < lat + 3 * vm["sw_len"] + 200, f"{name}: the gap is the new delay and a short fade")
+    C.ok(np.max(np.abs(np.array(parts[-2000:]) - np.array(x[-2000 - lat:-lat]))) < 1e-6, f"{name}: then as it went in")
+
+# what came before the change doesn't ring on after it
+for change, before in ((to_linear, to_natural), (to_natural, to_linear)):
+    fx, vm = fresh()
+    lib(fx, "Rings on A")
+    before(fx)
+    settle(fx)
+    run(fx, [0.8 * math.sin(2 * math.pi * 220 * i / SR) for i in range(3000)])
+    change(fx)
+    was, over, after = vm["lat_on"], False, 0
+    for _ in range(80):
+        l, _ = run(fx, [0.0] * 60)
+        over = over or vm["lat_on"] != was
+        after = max(after, np.max(np.abs(l))) if over else 0
+    C.ok(over and after == 0, "Silence after a change of delay: nothing of the old sound rings on")
+
+# a project saved in Linear (the sliders come before the first sound)
+fx = C.load(srate=SR)
+fx.set_slider(5, 1)
+L, _ = impulse(fx)
+C.ok(fx.vm["pdc_delay"] == 2304 and abs(L[2304] - 1) < 1e-9 and np.sum(np.abs(L)) < 1 + 1e-6, "Opened in Linear: right from the first sample")
+
+# back again before it has faded out, and to and fro all the time
+fx, vm = fresh()
+x = [0.8 * math.sin(2 * math.pi * 300 * i / SR) for i in range(4000)]
+run(fx, x[:1200])
+fx.set_slider(5, 1)
+run(fx, x[1200:1240])
+fx.set_slider(5, 0)
+L, _ = run(fx, x[1240:])
+C.ok(vm["pdc_delay"] == 256 and vm["sw_state"] == 0 and np.max(np.abs(L[-1000:] - np.array(x[-1256:-256]))) < 1e-9,
+     "Changed back at once: it fades back up, nothing lost")
+run(fx, [0.5] * 1000)          # (the tone is out of the way)
+d0 = vm["designs"]
+big = 0
+for k in range(120):
+    fx.set_slider(5, k % 2)
+    L, _ = run(fx, [0.5] * 64)
+    big = max(big, np.max(np.abs(L)))
+C.ok(big < 0.55 and vm["designs"] - d0 <= 120 * 64 / 512 + 2, "Phase to and fro every block: no burst, and filters no oftener than drawing")
+fx.set_slider(5, 1)
+settle(fx)
+L, _ = impulse(fx)
+C.ok(vm["pdc_delay"] == 2304 and abs(L[2304] - 1) < 1e-9, "and it ends where it was left")
+
 # drawing all the time: the filter is made at most every other piece
 fx, vm = fresh()
 d0 = vm["designs"]
@@ -405,6 +499,21 @@ C.ok(curve(fx) == c0, "the curve is kept")
 L, _ = impulse(fx)
 C.near(db_at(L, 1800, 48000.0), want(fx, 1800), 0.3, "and the filter is right for the new rate")
 C.near(db_at(L, 200, 48000.0), want(fx, 200), 0.5, "and below its low corner")
+
+# and with no @init, which REAPER doesn't promise
+for lin, word in ((0, "Natural"), (1, "Linear")):
+    fx, vm = fresh()
+    lib(fx, "Telephone")
+    fx.set_slider(5, lin)
+    settle(fx)
+    c0 = curve(fx)
+    vm["srate"] = 48000.0
+    settle(fx)
+    C.eq((int(vm["FIRLEN"]), int(vm["pdc_delay"])), (8192, 512 + 4096 * lin), f"{word}, a new rate with no @init: its filter and its delay")
+    L, _ = impulse(fx)
+    for f in (200, 1800, 5000):
+        C.near(db_at(L, f, 48000.0), want(fx, f), 0.5, f"{word}: {f} Hz as drawn")
+    C.ok(curve(fx) == c0, "the curve kept")
 
 # --------------------------------------------------------------------------
 # What a project keeps
