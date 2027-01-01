@@ -27,6 +27,10 @@ we chose a Quality choice instead, because a filter doesn't need it
 (decision 0010); the colours and HIG rules are Good Idea's, as Audio
 Drawer built them (0007, 0008).
 
+Kalibre's main has 1.4.1 since 31 December 2026 (its 1.1.17, not released
+yet). The latest chat, from the outside review to there, is in
+`docs/Filter Drawer backup 010127.odt`.
+
 Before you change anything, please:
 
 1. Read `CLAUDE.md` all the way through - especially "EEL2, as REAPER
